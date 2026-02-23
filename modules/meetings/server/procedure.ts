@@ -3,7 +3,7 @@ import { agents, meetings } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { z } from "zod";
-import { eq, and, getTableColumns, count, desc , sql } from "drizzle-orm";
+import { eq, and, getTableColumns, count, desc, sql, ilike } from "drizzle-orm";
 import { meetingInsertSchema } from "../schema";
 import {
   DEFAULT_PAGE,
@@ -32,15 +32,23 @@ const getManyMeetingSchema = z.object({
     .max(MAX_PAGE_SIZE)
     .optional()
     .default(DEFAULT_PAGE_SIZE),
+  search: z.string().nullish(),
+  status: z.string().nullish(),
+  agentId: z.string().nullish(),
 });
 
 export const getManyMeeting = async (
   input?: z.input<typeof getManyMeetingSchema>,
 ) => {
   const ctx = await protectedProcedure();
-  const { page, pageSize } = getManyMeetingSchema.parse(input ?? {});
+  const { page, pageSize, search, status, agentId } = getManyMeetingSchema.parse(input ?? {});
 
-  const whereCondition = eq(meetings.userId, ctx.auth.user.id);
+  const whereCondition = and(
+    eq(meetings.userId, ctx.auth.user.id),
+    search ? ilike(meetings.name, `%${search}%`) : undefined,
+    status ? eq(meetings.status, status as typeof meetings.status.enumValues[number]) : undefined,
+    agentId ? eq(meetings.agentId, agentId) : undefined,
+  );
 
   const [data, [total]] = await Promise.all([
     db

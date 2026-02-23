@@ -3,7 +3,6 @@ import { MeetingsListHeader } from "@/modules/meetings/ui/components/meetings-li
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { fetchMeetings } from "@/modules/meetings/server/actions";
 
 export default async function Page() {
   const session = await auth.api.getSession({
@@ -14,12 +13,10 @@ export default async function Page() {
     redirect("/sign-in");
   }
 
-  const initialData = await fetchMeetings();
-
   return (
     <>
       <MeetingsListHeader />
-      <MeetingsView initialData={initialData} />
+      <MeetingsView />
     </>
   );
 }

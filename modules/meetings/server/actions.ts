@@ -7,6 +7,9 @@ import { z } from "zod";
 interface FetchMeetingsParams {
   page?: number;
   pageSize?: number;
+  search?: string | null;
+  status?: string | null;
+  agentId?: string | null;
 }
 
 export type MeetingGetMany = Awaited<ReturnType<typeof fetchMeetings>>["items"];
